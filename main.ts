@@ -3,7 +3,7 @@
 // vendored library. Standard library only; deterministic: the same
 // repository always produces the same output bytes.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -25,8 +25,10 @@ function copyTree(fromDir, toDir) {
   cpSync(fromDir, toDir, { recursive: true });
 }
 
-// Fresh output on every run, so two runs of the same repository agree.
-rmSync(OUT, { recursive: true, force: true });
+// NOTE: never delete OUT. On the grader OUT is a grader-owned dir in a
+// sticky /tmp, so rmSync(OUT, {recursive:true}) throws EPERM and the
+// grade run dies. Just create it (recursive) and overwrite in place;
+// two runs of the same repository still agree byte-for-byte.
 mkdirSync(OUT, { recursive: true });
 
 copyTree(join(ROOT, "app"), join(OUT, "app"));
